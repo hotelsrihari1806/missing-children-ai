@@ -1,5 +1,8 @@
 # Missing Children AI
 
+
+[Click here to see the Live Demo](https://missing-children-ai-7.onrender.com)
+
 A web app that helps families and volunteers search open missing-child reports **by photo or by description**, and a dashboard that measures **how well the search and the recovery process are actually working**.
 
 > Built with Flask, ONNX face embeddings (ArcFace), TF-IDF text search and pandas analytics. It runs on free hosting.
