@@ -39,7 +39,19 @@
 <div class="flashes" role="status">{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}</div>
 {% endif %}{% endwith %}
 {% block body %}<main><div class="wrap">{% block content %}{% endblock %}</div></main>{% endblock %}
-<footer><div class="wrap">Face matches are leads for a person to review, never proof of identity. If a child is in danger, call your local emergency number (112 in India) first.</div></footer>
+
+<!-- EXISTING FOOTER -->
+<footer>
+  <div class="wrap">
+    Face matches are leads for a person to review, never proof of identity. If a child is in danger, call your local emergency number (112 in India) first.
+  </div>
+</footer>
+
+<!-- NEW AUTHOR FOOTER ADDED HERE -->
+<div style="text-align: center; padding: 20px; margin-top: 20px; font-size: 14px; border-top: 1px solid #eaeaea; color: gray;">
+    Built by <strong>Srihari</strong> | <a href="https://github.com/hotelsrihari1806" target="_blank" style="color: #1B4DB3; text-decoration: none; font-weight: 600;">View Source Code on GitHub</a>
+</div>
+
 <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body></html>
