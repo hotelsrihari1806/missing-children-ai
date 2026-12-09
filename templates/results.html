@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Results · Missing Children AI{% endblock %}
+{% block content %}
+{% if kind=='photo' %}
+<div class="page-head"><div><h1 style="font-size:2.2rem">Photo search results</h1>
+  <p class="muted">Compared with {{ compared }} photo{{ '' if compared==1 else 's' }} from {{ cases_compared }} open case{{ '' if cases_compared==1 else 's' }}.</p></div>
+  <a class="btn light" href="{{ url_for('main.search') }}">New search</a></div>
+{% if note %}<p class="note small">{{ note }}</p>{% endif %}
+<div class="note warn small" style="margin-bottom:20px">These are leads, not identifications. Compare the photos yourself and contact the family or police before acting.</div>
+{% if log.candidates %}
+<div class="list">
+{% for m in log.candidates %}{% set b = band_of(m.similarity) %}
+<div class="card match">
+  <div class="pair"><figure><img src="{{ query_img }}" alt="Your photo"><figcaption>Your photo</figcaption></figure>
+    <figure>{% if m.case.photos %}<img src="{{ url_for('main.photo', pid=m.case.photos[0].id) }}" alt="Reported photo of {{ m.case.name }}">{% endif %}<figcaption>Reported</figcaption></figure></div>
+  <div><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">{{ m.rank }}. {{ m.case.name }}</h3><span class="badge {{ b.key }}">{{ b.label }}</span></div>
+    <p class="muted small" style="margin:2px 0 0">Age {{ m.case.age }} · {{ m.case.gender }} · last seen {{ m.case.last_seen_date.strftime('%d %b %Y') }} in {{ m.case.location }}, {{ m.case.state }}</p>
+    <div class="gauge {{ b.key }}" role="img" aria-label="Similarity {{ '%.2f'|format(m.similarity) }}"><i style="width:{{ gauge(m.similarity) }}%"></i></div>
+    <span class="small muted">Similarity {{ '%.2f'|format(m.similarity) }} (strong starts at 0.50)</span>
+    <div class="fb" data-id="{{ m.id }}"><a class="btn sm" href="{{ url_for('main.case_detail', case_id=m.case.id) }}">Open case</a>
+      <button class="btn sm light" data-fb="confirmed">Same child</button><button class="btn sm light" data-fb="rejected">Not the same child</button>
+      <span class="small muted fb-status" style="align-self:center"></span></div></div>
+</div>{% endfor %}
+</div>
+{% else %}
+<div class="card empty"><h3>No close matches</h3><p>No open case scored high enough. Try a clearer or more recent photo, or search by description.</p>
+  <a class="btn" href="{{ url_for('main.search', tab='text') }}">Search by description</a></div>
+{% endif %}
+
+{% else %}
+<div class="page-head"><div><h1 style="font-size:2.2rem">Description results</h1><p class="muted">For “{{ query }}”</p></div><a class="btn light" href="{{ url_for('main.search', tab='text') }}">New search</a></div>
+{% if hits %}<div class="list">{% for c, s in hits %}
+<a class="cc" href="{{ url_for('main.case_detail', case_id=c.id) }}">
+  {% if c.photos %}<img class="ph" src="{{ url_for('main.photo', pid=c.photos[0].id) }}" alt="" loading="lazy">{% else %}<div class="ph">{{ c.name[:1]|upper }}</div>{% endif %}
+  <div><h4>{{ c.name }}</h4><div class="meta">Age {{ c.age }} · {{ c.location }}, {{ c.state }} · {{ c.features or c.description }}</div>
+    <div class="gauge"><i style="width:{{ (s*100)|round|int }}%"></i></div><div class="meta">Text relevance {{ '%.2f'|format(s) }}</div></div>
+  <div><span class="badge {{ c.status }}">{{ c.status|capitalize }}</span></div></a>{% endfor %}</div>
+{% else %}<div class="card empty"><h3>Nothing matched those words</h3><p>Try fewer or simpler words, such as a place or a distinctive feature.</p></div>{% endif %}
+{% endif %}
+{% endblock %}

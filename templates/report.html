@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% from "_macros.html" import dropzone %}{% block title %}Report a case · Missing Children AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2.2rem">Report a missing child</h1><p class="muted">Three short steps. Photos are checked as you add them.</p></div></div>
+<form method="post" enctype="multipart/form-data" data-wizard class="card" style="max-width:780px">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<ol class="wiz-steps"><li>Child</li><li>Last seen</li><li>Photos and contact</li></ol>
+
+<div class="pane">
+  <div class="field"><label for="name">Full name</label><input id="name" name="name" required maxlength="100" value="{{ form.get('name','') }}"></div>
+  <div class="row">
+    <div class="field"><label for="age">Age when last seen</label><input id="age" name="age" type="number" min="0" max="25" required value="{{ form.get('age','') }}"></div>
+    <div class="field"><label for="gender">Gender</label><select id="gender" name="gender" required><option value="">Choose</option>{% for g in genders %}<option {{ 'selected' if form.get('gender')==g }}>{{ g }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="field"><label for="description">Appearance</label><textarea id="description" name="description" placeholder="Height, build, hair, clothes worn when last seen">{{ form.get('description','') }}</textarea></div>
+  <div class="field"><label for="features">Distinctive features</label><textarea id="features" name="features" placeholder="Scars, birthmarks, glasses, a way of speaking">{{ form.get('features','') }}</textarea><span class="hint">These words are used by description search.</span></div>
+  <div class="wiz-nav"><span></span><button type="button" class="btn" data-next>Next: last seen</button></div>
+</div>
+
+<div class="pane">
+  <div class="row">
+    <div class="field"><label for="d">Date last seen</label><input id="d" type="date" name="last_seen_date" required max="{{ now_date }}" value="{{ form.get('last_seen_date','') }}"></div>
+    <div class="field"><label for="state">State or union territory</label><select id="state" name="state" required><option value="">Choose</option>{% for s in states %}<option {{ 'selected' if form.get('state')==s }}>{{ s }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="field"><label for="loc">Place last seen</label><input id="loc2" name="location" required maxlength="200" placeholder="Area, landmark, city" value="{{ form.get('location','') }}"></div>
+  <div class="wiz-nav"><button type="button" class="btn light" data-prev>Back</button><button type="button" class="btn" data-next>Next: photos</button></div>
+</div>
+
+<div class="pane">
+  {{ dropzone('photos', 3, 'Add up to 3 clear photos of the face', 'Different angles and recent photos improve matching. A face box appears when the photo is usable.') }}
+  <div class="row" style="margin-top:20px">
+    <div class="field"><label for="cn">Contact person</label><input id="cn" name="contact_name" required maxlength="100" value="{{ form.get('contact_name','') }}"></div>
+    <div class="field"><label for="cp">Phone</label><input id="cp" name="contact_phone" type="tel" required maxlength="25" value="{{ form.get('contact_phone','') }}"></div>
+  </div>
+  <div class="field"><label for="ce">Email (optional)</label><input id="ce" name="contact_email" type="email" maxlength="120" value="{{ form.get('contact_email','') }}"><span class="hint">Contact details are shown only to you and admins. Other users can send you a message instead.</span></div>
+  <div class="wiz-nav"><button type="button" class="btn light" data-prev>Back</button><button class="btn" data-needs-photos disabled>Save case</button></div>
+</div>
+</form>
+{% endblock %}

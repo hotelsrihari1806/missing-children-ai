@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_macros.html" import dropzone %}
+{% block body %}
+<section class="hero"><div class="wrap hero-in">
+  <div>
+    <h1>A photo can bring a child home.</h1>
+    <p class="lead">Upload a photo and it is compared with every open missing-child report in seconds. The system suggests leads; a person always makes the final call.</p>
+    <div class="hero-stats">
+      <div><b>{{ total }}</b><span>cases reported</span></div>
+      <div><b>{{ found }}</b><span>children found</span></div>
+      <div><b>{{ missing }}</b><span>still missing</span></div>
+    </div>
+  </div>
+  <div class="card">
+    {% if current_user.is_authenticated %}
+      <h3>Search with a photo</h3>
+      <form method="post" action="{{ url_for('main.search_photo') }}" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        {{ dropzone('image', 1, 'Drop a photo here or click to choose', 'A clear, front-facing face works best. JPG, PNG or WEBP.') }}
+        <button class="btn block" style="margin-top:16px" data-needs-photos disabled>Search for matches</button>
+      </form>
+    {% else %}
+      <h3>Sign in to search</h3>
+      <p class="muted">Photo search and case details are only for signed-in users, so families' information stays protected.</p>
+      <a class="btn block" href="{{ url_for('main.register') }}">Create a free account</a>
+      <p class="small muted" style="margin:14px 0 0">Already registered? <a href="{{ url_for('main.login') }}">Sign in</a></p>
+    {% endif %}
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>How a search works</h2>
+  <div class="steps">
+    <div class="step"><h4>A family reports</h4><p class="muted small">Details and up to three clear photos. Each photo is checked for a usable face right away.</p></div>
+    <div class="step"><h4>Faces become fingerprints</h4><p class="muted small">A neural network turns each face into 512 numbers. The photo itself is not compared pixel by pixel.</p></div>
+    <div class="step"><h4>Search ranks the closest</h4><p class="muted small">A new photo is turned into the same kind of fingerprint and compared with all open cases.</p></div>
+    <div class="step"><h4>People confirm</h4><p class="muted small">Reviewers mark each suggestion right or wrong, and the analytics page reports the real accuracy.</p></div>
+  </div>
+  <p style="margin-top:28px"><a href="{{ url_for('main.about') }}">Read the full method</a></p>
+</div></section>
+{% endblock %}

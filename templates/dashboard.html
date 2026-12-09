@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import case_row %}{% block title %}Dashboard · Missing Children AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2.2rem">Hello, {{ current_user.username }}</h1><p class="muted">Your cases and recent activity.</p></div>
+  <div style="display:flex;gap:10px"><a class="btn light" href="{{ url_for('main.search') }}">Search by photo</a><a class="btn" href="{{ url_for('main.report') }}">Report a case</a></div></div>
+<div class="grid g4" style="margin-bottom:24px">
+  <div class="card stat accent"><b>{{ stats.total }}</b><span>cases reported</span></div>
+  <div class="card stat warn"><b>{{ stats.active }}</b><span>still missing</span></div>
+  <div class="card stat good"><b>{{ stats.found }}</b><span>found</span></div>
+  <div class="card stat"><b>{{ stats.tips }}</b><span>recent tips received</span></div>
+</div>
+<div class="grid g-side">
+  <div class="card"><h3>Your recent cases</h3>
+    {% if cases %}<div class="list">{% for c in cases %}{{ case_row(c) }}{% endfor %}</div>
+      <p style="margin:16px 0 0"><a href="{{ url_for('main.cases') }}">See all cases</a></p>
+    {% else %}<div class="empty"><h3>No cases yet</h3><p>When you report a child, the case appears here and becomes searchable at once.</p><a class="btn" href="{{ url_for('main.report') }}">Report a case</a></div>{% endif %}
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Tips for your cases</h3>
+      {% for t in tips %}<p class="small" style="margin-bottom:12px"><b>{{ t.case.name }}</b> · {{ t.created_at|ago }}<br>{{ t.message[:140] }}{% if t.message|length>140 %}…{% endif %}</p>
+      {% else %}<p class="muted small">No tips yet.</p>{% endfor %}</div>
+    <div class="card"><h3>Your recent searches</h3>
+      {% for s in searches %}<p class="small" style="margin-bottom:8px">{{ 'Photo' if s.kind=='photo' else 'Text' }} search · {{ s.n_results }} result{{ '' if s.n_results==1 else 's' }} · {{ s.created_at|ago }}</p>
+      {% else %}<p class="muted small">No searches yet.</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

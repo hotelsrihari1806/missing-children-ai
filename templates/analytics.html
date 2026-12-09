@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% block title %}Analytics · Missing Children AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2.2rem">Analytics</h1><p class="muted">Recovery, speed and search accuracy, computed from the case records.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    {% if has_demo %}<a class="btn light sm" href="{{ url_for('main.analytics', demo=(0 if include_demo else 1)) }}">{{ 'Hide' if include_demo else 'Include' }} demo data</a>{% endif %}
+    <a class="btn light sm" href="{{ url_for('main.export_csv', demo=1 if include_demo else 0) }}">Download CSV</a>
+    <a class="btn sm" href="{{ url_for('main.export_xlsx', demo=1 if include_demo else 0) }}">Download Excel report</a></div></div>
+{% if include_demo %}<div class="note warn small" style="margin-bottom:20px">Demo data is on. These cases are synthetic and exist only to show the dashboard.</div>{% endif %}
+
+{% if d.empty %}
+<div class="card empty"><h3>No cases to analyse yet</h3><p>Charts appear after the first case is reported.{% if has_demo %} Demo data is available.{% endif %}</p>
+  {% if has_demo %}<a class="btn" href="{{ url_for('main.analytics', demo=1) }}">Show demo data</a>{% endif %}</div>
+{% else %}
+{% set k = d.kpi %}{% set m = d.matcher %}
+<div class="grid g4" style="margin-bottom:20px">
+  <div class="card stat accent"><b>{{ k.total }}</b><span>cases reported · {{ k.missing }} still missing</span></div>
+  <div class="card stat good"><b>{{ k.overall.rate }}%</b><span>recovery rate ({{ k.found }} found)</span><span class="ci">95% range {{ k.overall.lo }}–{{ k.overall.hi }}%</span></div>
+  <div class="card stat"><b>{% if k.median_hours is not none %}{{ '%.1f'|format(k.median_hours/24) }} days{% else %}—{% endif %}</b><span>median time to resolve</span>{% if k.solved_n %}<span class="ci">from {{ k.solved_n }} resolved cases</span>{% endif %}</div>
+  <div class="card stat warn"><b>{% if m.p1 %}{{ m.p1.rate }}%{% else %}—{% endif %}</b><span>top photo match was correct</span><span class="ci">{% if m.p1 %}{{ m.p1.found }} of {{ m.p1.n }} reviewed · 95% range {{ m.p1.lo }}–{{ m.p1.hi }}%{% else %}needs reviewed searches{% endif %}</span></div>
+</div>
+<div class="card" style="margin-bottom:20px"><h3>What the data says</h3><ul class="insights">{% for t in d.insights %}<li>{{ t }}</li>{% endfor %}</ul></div>
+
+<div class="grid g2" style="margin-bottom:20px">
+  <div class="card"><h3>Reported and resolved by month</h3><div class="chart-box"><canvas id="cMonthly"></canvas></div><p class="small muted" style="margin:8px 0 0">The latest month is still in progress.</p></div>
+  <div class="card"><h3>Recovery rate by age group</h3><div class="chart-box"><canvas id="cAge"></canvas></div><p class="small muted" style="margin:8px 0 0">Hover a bar to see the sample size and 95% range.</p></div>
+  <div class="card"><h3>How long resolved cases took</h3><div class="chart-box"><canvas id="cTime"></canvas></div></div>
+  <div class="card"><h3>How children were found</h3><div class="chart-box"><canvas id="cMethod"></canvas></div></div>
+  <div class="card"><h3>Top states by cases</h3><div class="chart-box"><canvas id="cState"></canvas></div></div>
+  <div class="card"><h3>Gender split</h3><div class="chart-box"><canvas id="cGender"></canvas></div></div>
+</div>
+
+<div class="card"><h3>Photo-search accuracy</h3>
+  <div class="grid g4">
+    <div class="stat"><b>{{ m.searches }}</b><span>photo searches run</span></div>
+    <div class="stat"><b>{{ m.reviewed_searches }}</b><span>searches reviewed by a person</span></div>
+    <div class="stat"><b>{% if m.hit5 %}{{ m.hit5.rate }}%{% else %}—{% endif %}</b><span>a correct match was in the top 5</span>{% if m.hit5 %}<span class="ci">{{ m.hit5.n }} fully reviewed searches</span>{% endif %}</div>
+    <div class="stat"><b>{{ m.confirmed }} / {{ m.rejected }}</b><span>confirmed / rejected suggestions</span></div>
+  </div>
+  <p class="small muted" style="margin:16px 0 0">{% if m.avg_sim_confirmed and m.avg_sim_rejected %}Confirmed suggestions averaged similarity {{ m.avg_sim_confirmed }} against {{ m.avg_sim_rejected }} for rejected ones. If the two overlap, raise the lowest band in <code>config.py</code>.{% else %}Mark each suggestion as the same child or not, and close cases through photo search, to build this section.{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if not d.empty %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const D = {{ d|tojson }};
+const C = {blue:'#1B4DB3', green:'#117A58', amber:'#B8620F', grey:'#8795A3', ink:'#13222F', pal:['#1B4DB3','#117A58','#B8620F','#6E56CF','#8795A3','#C2410C']};
+Chart.defaults.font.family = "'Public Sans', system-ui, sans-serif"; Chart.defaults.color = '#5A6A79'; Chart.defaults.maintainAspectRatio = false;
+const grid = {color:'#E6EBF0'};
+new Chart(cMonthly, {type:'line', data:{labels:D.monthly.labels, datasets:[
+  {label:'Reported', data:D.monthly.reported, borderColor:C.blue, backgroundColor:C.blue, tension:.3},
+  {label:'Resolved', data:D.monthly.resolved, borderColor:C.green, backgroundColor:C.green, tension:.3}]},
+  options:{scales:{y:{beginAtZero:true, grid, ticks:{precision:0}}, x:{grid:{display:false}}}}});
+new Chart(cAge, {type:'bar', data:{labels:D.by_age.map(a=>a.label), datasets:[{data:D.by_age.map(a=>a.rate), backgroundColor:C.green, borderRadius:6}]},
+  options:{plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>{const a=D.by_age[c.dataIndex]; return [`${a.rate}% recovered`, `${a.found} of ${a.n} cases`, `95% range ${a.lo}–${a.hi}%`];}}}},
+    scales:{y:{beginAtZero:true, max:100, grid, ticks:{callback:v=>v+'%'}}, x:{grid:{display:false}}}}});
+new Chart(cTime, {type:'bar', data:{labels:D.time_buckets.map(a=>a.label), datasets:[{data:D.time_buckets.map(a=>a.n), backgroundColor:C.blue, borderRadius:6}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid, ticks:{precision:0}}, x:{grid:{display:false}}}}});
+new Chart(cMethod, {type:'doughnut', data:{labels:D.methods.map(a=>a.label), datasets:[{data:D.methods.map(a=>a.n), backgroundColor:C.pal, borderWidth:2}]}, options:{cutout:'62%', plugins:{legend:{position:'right'}}}});
+new Chart(cState, {type:'bar', data:{labels:D.by_state.map(a=>a.label), datasets:[{label:'Cases', data:D.by_state.map(a=>a.n), backgroundColor:C.blue, borderRadius:6}]},
+  options:{indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{afterLabel:(c)=>`Recovery ${D.by_state[c.dataIndex].rate}%`}}}, scales:{x:{beginAtZero:true, grid, ticks:{precision:0}}, y:{grid:{display:false}}}}});
+new Chart(cGender, {type:'doughnut', data:{labels:D.by_gender.map(a=>a.label), datasets:[{data:D.by_gender.map(a=>a.n), backgroundColor:[C.blue, C.amber, C.grey], borderWidth:2}]}, options:{cutout:'62%', plugins:{legend:{position:'right'}}}});
+</script>{% endif %}{% endblock %}

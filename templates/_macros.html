@@ -1,0 +1,17 @@
+{% macro status(c) %}<span class="badge {{ c.status }}">{{ 'Missing' if c.status=='missing' else 'Found' }}</span>{% endmacro %}
+{% macro case_row(c) %}
+<a class="cc" href="{{ url_for('main.case_detail', case_id=c.id) }}">
+  {% if c.photos %}<img class="ph" src="{{ url_for('main.photo', pid=c.photos[0].id) }}" alt="Photo of {{ c.name }}" loading="lazy">
+  {% else %}<div class="ph" aria-hidden="true">{{ c.name[:1]|upper }}</div>{% endif %}
+  <div><h4>{{ c.name }}</h4><div class="meta">Age {{ c.age }} · {{ c.gender }} · {{ c.location }}, {{ c.state }}</div>
+    <div class="meta">Last seen {{ c.last_seen_date.strftime('%d %b %Y') }} · reported {{ c.created_at|ago }}</div></div>
+  <div>{{ status(c) }}</div>
+</a>{% endmacro %}
+{% macro dropzone(name, max, title, hint) %}
+<div data-dropzone data-max="{{ max }}">
+  <div class="dz" tabindex="0" role="button" aria-label="{{ title }}">
+    <strong>{{ title }}</strong><small>{{ hint }}</small>
+    <input type="file" name="{{ name }}" accept="image/jpeg,image/png,image/webp" {% if max>1 %}multiple{% endif %}>
+  </div>
+  <div class="previews" aria-live="polite"></div>
+</div>{% endmacro %}

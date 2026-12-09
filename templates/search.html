@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_macros.html" import dropzone %}{% block title %}Search · Missing Children AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2.2rem">Search open cases</h1><p class="muted">Match a photo, or describe what you know.</p></div></div>
+<div class="tabs"><a class="{{ 'on' if tab!='text' }}" href="{{ url_for('main.search') }}">By photo</a><a class="{{ 'on' if tab=='text' }}" href="{{ url_for('main.search', tab='text') }}">By description</a></div>
+<div class="grid g-side">
+<div class="card">
+{% if tab=='text' %}
+  <form method="post" action="{{ url_for('main.search_text_route') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="q">Describe the child</label><textarea id="q" name="q" required minlength="3" maxlength="200" placeholder="Boy about 10, scar on left cheek, red school bag, near Kukatpally"></textarea>
+      <span class="hint">Words are compared with each report’s appearance, features, place and name.</span></div>
+    <button class="btn">Search descriptions</button></form>
+{% else %}
+  <form method="post" action="{{ url_for('main.search_photo') }}" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {{ dropzone('image', 1, 'Drop a photo here or click to choose', 'The face is checked before the search runs.') }}
+    <button class="btn" style="margin-top:16px" data-needs-photos disabled>Search for matches</button></form>
+{% endif %}
+</div>
+<div class="note"><b>Tips for better results</b><ul class="small" style="margin:8px 0 0;padding-left:1.1em">
+  <li>Use a front-facing photo with the whole face visible.</li><li>Avoid sunglasses, masks, heavy filters and very dark photos.</li>
+  <li>An old photo of the child scores lower than a recent one, so weak leads are shown too.</li></ul></div>
+</div>
+{% endblock %}

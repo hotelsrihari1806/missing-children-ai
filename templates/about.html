@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}How it works · Missing Children AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2.4rem">How it works</h1><p class="muted">The method behind the search and the numbers on the analytics page.</p></div></div>
+<div class="grid g-side">
+<div class="grid">
+  <div class="card"><h3>1. Face detection and alignment</h3>
+    <p>An SCRFD detector finds each face and five landmarks (eyes, nose, mouth corners). The face is rotated and scaled to a standard 112×112 crop so pose and distance matter less.</p></div>
+  <div class="card"><h3>2. Face embeddings</h3>
+    <p>An ArcFace MobileFaceNet model, trained on about 600,000 identities, converts the crop into 512 numbers. Photos of the same person land close together.</p></div>
+  <div class="card"><h3>3. Ranking by cosine similarity</h3>
+    <p>The similarity between two embeddings runs from −1 to 1. Matches are grouped into bands: <b>strong</b> (0.50 and above), <b>probable</b> (0.38 to 0.50) and <b>weak lead</b> (0.28 to 0.38). Anything lower is not shown. The bands are settings, and the feedback data tells you whether to move them.</p></div>
+  <div class="card"><h3>4. Description search</h3>
+    <p>For cases where no photo exists, a TF-IDF model ranks reports by words in the description, distinctive features, place and name.</p></div>
+  <div class="card"><h3>5. How accuracy is measured</h3>
+    <p>Every suggestion can be marked “same child” or “not the same child”, and closing a case through photo search confirms its best suggestion. <b>Precision@1</b> is the share of top results that reviewers confirmed. <b>Hit@5</b> is the share of searches where a confirmed match was somewhere in the top five. Rates show a 95% Wilson interval, so small samples are not over-claimed.</p></div>
+</div>
+<div class="card flat"><h3>Limits</h3>
+  <p class="small">Faces change a lot between early childhood and the teenage years. A photo taken years ago will score lower than a recent one, which is why weak leads are shown for human review. A match is never proof of identity.</p>
+  <p class="small" style="margin:0">Exports contain no names, contacts or photos.</p></div>
+</div>
+{% endblock %}

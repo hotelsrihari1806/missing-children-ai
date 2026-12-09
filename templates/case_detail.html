@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_macros.html" import status %}{% block title %}{{ case.name }} · Missing Children AI{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2.2rem">{{ case.name }} {{ status(case) }}</h1>
+  <p class="muted">Age {{ case.age }} · {{ case.gender }} · {{ case.location }}, {{ case.state }}</p></div></div>
+<div class="grid g-side">
+<div class="grid">
+  <div class="card">{% if case.photos %}<div class="gallery">{% for p in case.photos %}<img src="{{ url_for('main.photo', pid=p.id) }}" alt="Photo {{ loop.index }} of {{ case.name }}">{% endfor %}</div>{% else %}<p class="muted">No photos were added to this case.</p>{% endif %}</div>
+  <div class="card"><h3>Details</h3>
+    <dl class="dl"><dt>Last seen</dt><dd>{{ case.last_seen_date.strftime('%d %b %Y') }}{% if case.status=='missing' %} ({{ case.days_missing }} days ago){% endif %}</dd>
+      <dt>Appearance</dt><dd>{{ case.description or 'Not provided' }}</dd><dt>Features</dt><dd>{{ case.features or 'Not provided' }}</dd>
+      <dt>Reported</dt><dd>{{ case.created_at.strftime('%d %b %Y') }}</dd>
+      {% if case.status=='found' %}<dt>Found</dt><dd>{{ case.found_at.strftime('%d %b %Y') }} · {{ method_labels.get(case.resolution_method, '') }}{% if case.resolution_note %}<br><span class="muted">{{ case.resolution_note }}</span>{% endif %}</dd>{% endif %}</dl></div>
+  <div class="card"><h3>Timeline</h3><ul class="tl">{% for e in case.events|reverse %}<li class="{{ e.kind }}"><b>{{ e.text }}</b><br><span class="small muted">{{ e.created_at.strftime('%d %b %Y, %H:%M') }} UTC</span></li>{% endfor %}</ul></div>
+</div>
+<div class="grid">
+{% if manage %}
+  <div class="card"><h3>Family contact</h3><dl class="dl"><dt>Name</dt><dd>{{ case.contact_name }}</dd><dt>Phone</dt><dd>{{ case.contact_phone }}</dd><dt>Email</dt><dd>{{ case.contact_email or '—' }}</dd></dl></div>
+  <div class="card"><h3>Messages from other users</h3>
+    {% for t in case.tips %}<p class="small"><b>{{ t.sender.username }}</b> · {{ t.created_at|ago }}<br>{{ t.message }}{% if t.contact %}<br><span class="muted">Reach them: {{ t.contact }}</span>{% endif %}</p>{% else %}<p class="muted small">None yet.</p>{% endfor %}</div>
+  {% if case.status=='missing' %}
+  <div class="card"><h3>Close this case</h3>
+    <form method="post" action="{{ url_for('main.resolve', case_id=case.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label for="m">How was the child found?</label><select id="m" name="method" required><option value="">Choose</option>{% for k,l in methods %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
+        <span class="hint">Choosing photo search confirms the best suggested match for this case, which feeds the accuracy figures.</span></div>
+      <div class="field"><label for="n">Note (optional)</label><input id="n" name="note" maxlength="300"></div>
+      <button class="btn good block">Mark as found</button></form></div>
+  {% else %}
+  <div class="card"><form method="post" action="{{ url_for('main.reopen', case_id=case.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><p class="small muted">Closed by mistake? Reopening removes it from the resolved counts.</p><button class="btn light block">Reopen case</button></form></div>
+  {% endif %}
+  <div class="card flat"><form method="post" action="{{ url_for('main.delete_case', case_id=case.id) }}" onsubmit="return confirm('Delete this case and its photos permanently?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger block">Delete case and photos</button></form></div>
+{% else %}
+  <div class="card"><h3>Think you have seen this child?</h3><p class="small muted">Your message goes to the family. Their phone number stays private.</p>
+    <form method="post" action="{{ url_for('main.send_tip', case_id=case.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label for="msg">What did you see, and where?</label><textarea id="msg" name="message" required minlength="10" maxlength="1000"></textarea></div>
+      <div class="field"><label for="ct">How can they reach you? (optional)</label><input id="ct" name="contact" maxlength="150"></div>
+      <button class="btn block">Send to the family</button></form></div>
+{% endif %}
+</div></div>
+{% endblock %}

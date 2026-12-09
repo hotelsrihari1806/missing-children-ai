@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Sign in · Missing Children AI{% endblock %}
+{% block content %}
+<div class="card auth"><h2>Sign in</h2><p class="muted">Use your username or email.</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label for="u">Username or email</label><input id="u" name="username" required autocomplete="username"></div>
+  <div class="field"><label for="p">Password</label><input id="p" type="password" name="password" required autocomplete="current-password"></div>
+  <button class="btn block">Sign in</button></form>
+  <p class="small muted" style="margin:16px 0 0">New here? <a href="{{ url_for('main.register') }}">Create an account</a></p></div>
+{% endblock %}

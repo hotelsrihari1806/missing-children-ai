@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}<div class="card auth" style="text-align:center"><h2>{{ title }}</h2><p class="muted">{{ msg }}</p><a class="btn" href="{{ url_for('main.index') }}">Back to home</a></div>{% endblock %}

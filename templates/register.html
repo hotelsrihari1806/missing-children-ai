@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Create account · Missing Children AI{% endblock %}
+{% block content %}
+<div class="card auth"><h2>Create your account</h2><p class="muted">An account lets you report cases and search by photo.</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label for="u">Username</label><input id="u" name="username" required value="{{ form.get('username','') }}" autocomplete="username"></div>
+  <div class="field"><label for="e">Email</label><input id="e" type="email" name="email" required value="{{ form.get('email','') }}" autocomplete="email"></div>
+  <div class="field"><label for="p">Password</label><input id="p" type="password" name="password" minlength="8" required autocomplete="new-password"><span class="hint">At least 8 characters.</span></div>
+  <button class="btn block">Create account</button></form></div>
+{% endblock %}
