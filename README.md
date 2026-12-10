@@ -83,6 +83,6 @@ tests/test_app.py      end-to-end test: report → search → feedback → close
 * The face models come from the InsightFace model zoo (`buffalo_s`), which is licensed for **non-commercial research use**. That fits a student or portfolio project; check the licence before any commercial use.
 * Handling real children's data carries legal duties. Before real families use this, add a privacy policy, work with the relevant authorities or an NGO, and rotate all secrets.
 
-## Resume / project-section summary
+## project-section summary
 
 > **Missing Children AI**: Flask web app that matches photos of found children against open missing-person reports using ArcFace face embeddings (ONNX), with TF-IDF description search, a reviewer-feedback loop, and a pandas analytics dashboard reporting recovery rate (Wilson intervals), time-to-resolution and search precision. Deployed on free tiers (Hugging Face Spaces + Postgres), with CSRF protection, rate limiting, role-based access and privacy-preserving exports.
